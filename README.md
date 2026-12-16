@@ -418,6 +418,28 @@ a sleeping free-tier service takes about a minute.
 
 Delete the candidate service when the comparison is done.
 
+### Checking a model as a research agent
+
+Before a model is offered in LibreChat for the research agent,
+`scripts/test_model_agent.py` runs the agent loop against it: the server's tools
+go to the model as OpenAI-style functions (without annotations, as LibreChat
+sends them), every tool call is executed over MCP and its result goes back, until
+the model answers in text. It defaults to `qwen/qwen3.8-27b:free` on OpenRouter:
+
+```bash
+export OPENROUTER_KEY=sk-or-...
+python scripts/test_model_agent.py --mcp https://paper-search-mcp-main.onrender.com/mcp
+```
+
+`--mcp stdio` starts the server locally instead; `--model` and `--base-url`
+point the test at any OpenAI-compatible endpoint (for Ollama:
+`--base-url http://localhost:11434/v1`). `--instructions` takes the agent's
+system prompt as a file, `--prompt` replaces the default research request, and
+`--json` writes the full protocol. The script passes (exit 0) when the model made
+at least one tool call with arguments valid against the schema, wrote no tool
+call as plain text instead of using the `tool_calls` field, and ended with an
+answer. It retries on HTTP 429, which free OpenRouter endpoints return often.
+
 ## Container Image (GHCR / Kubernetes)
 
 GitHub Actions publishes the Docker image to GitHub Container Registry:
